@@ -102,6 +102,37 @@ window.__ModuleLoader__.load({
         timeOptionalHint: '只填开始也可以，结束留空表示还没定',
         addEnd: '+ 添加结束时间',
         clearTime: '清除',
+        timePlaceholder: '选择日期与时间',
+        timeFieldLabel: '时间',
+        hourField: '小时',
+        minuteField: '分钟',
+        prevMonth: '上个月',
+        nextMonth: '下个月',
+        done: '完成',
+        quickToday: '今天',
+        quickTomorrow: '明天',
+        calendarTitle: '{year}年{month}',
+        dateShort: '{month}{day}日 {time}',
+        dateFull: '{year}年{month}{day}日 {time}',
+        weekday0: '日',
+        weekday1: '一',
+        weekday2: '二',
+        weekday3: '三',
+        weekday4: '四',
+        weekday5: '五',
+        weekday6: '六',
+        month1: '1月',
+        month2: '2月',
+        month3: '3月',
+        month4: '4月',
+        month5: '5月',
+        month6: '6月',
+        month7: '7月',
+        month8: '8月',
+        month9: '9月',
+        month10: '10月',
+        month11: '11月',
+        month12: '12月',
         colorCream: '米黄',
         colorLemon: '柠檬',
         colorMint: '薄荷',
@@ -205,6 +236,37 @@ window.__ModuleLoader__.load({
         timeOptionalHint: 'A start time alone is fine; leave the end empty when it is not decided',
         addEnd: '+ Add end time',
         clearTime: 'Clear',
+        timePlaceholder: 'Pick a date and time',
+        timeFieldLabel: 'Time',
+        hourField: 'Hour',
+        minuteField: 'Minute',
+        prevMonth: 'Previous month',
+        nextMonth: 'Next month',
+        done: 'Done',
+        quickToday: 'Today',
+        quickTomorrow: 'Tomorrow',
+        calendarTitle: '{month} {year}',
+        dateShort: '{month} {day} · {time}',
+        dateFull: '{month} {day}, {year} · {time}',
+        weekday0: 'Sun',
+        weekday1: 'Mon',
+        weekday2: 'Tue',
+        weekday3: 'Wed',
+        weekday4: 'Thu',
+        weekday5: 'Fri',
+        weekday6: 'Sat',
+        month1: 'Jan',
+        month2: 'Feb',
+        month3: 'Mar',
+        month4: 'Apr',
+        month5: 'May',
+        month6: 'Jun',
+        month7: 'Jul',
+        month8: 'Aug',
+        month9: 'Sep',
+        month10: 'Oct',
+        month11: 'Nov',
+        month12: 'Dec',
         colorCream: 'Cream',
         colorLemon: 'Lemon',
         colorMint: 'Mint',
@@ -389,11 +451,10 @@ window.__ModuleLoader__.load({
       .todo-swatch{width:18px;height:18px;padding:0;border-radius:50%;border:1px solid rgba(90,75,40,.26);cursor:pointer;background:var(--swatch)}
       .todo-swatch[aria-pressed="true"]{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 3px #2f5d4a}
       .todo-time-row{display:flex;flex-direction:column;gap:8px}
-      .todo-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+      .todo-field{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0}
       .todo-field > span{font-size:11px;color:var(--todo-ink-faint)}
       .todo-field input,.todo-field select{box-sizing:border-box;width:100%;height:30px;padding:0 7px;border:1px solid rgba(120,100,60,.24);border-radius:7px;background:rgba(255,255,255,.55);color:var(--todo-ink);font:inherit;font-size:12px;outline:none;min-width:0}
       .todo-field input:focus,.todo-field select:focus{border-color:#2f5d4a;box-shadow:0 0 0 2px rgba(47,93,74,.14)}
-      .todo-field input::-webkit-calendar-picker-indicator{opacity:.45;cursor:pointer}
       .todo-field-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
       .todo-field-head > span{font-size:11px;color:var(--todo-ink-faint)}
       .todo-time-clear{padding:0;border:0;background:none;font-size:10px;line-height:14px;color:var(--todo-ink-faint);cursor:pointer}
@@ -402,6 +463,44 @@ window.__ModuleLoader__.load({
       .todo-add-end:hover{background:rgba(255,255,255,.6);color:var(--todo-ink)}
       .todo-time-hint{margin:0;font-size:10px;line-height:14px;color:var(--todo-ink-faint)}
       .todo-invalid{margin:0;font-size:11px;line-height:16px;color:var(--todo-danger)}
+
+      /* 日期时间选择器：触发器看起来像原来的输入框，点开是自绘日历 + 时分下拉 */
+      .todo-time-trigger{box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 7px;border:1px solid rgba(120,100,60,.24);border-radius:7px;background:rgba(255,255,255,.55);color:var(--todo-ink);font:inherit;font-size:12px;line-height:1;text-align:left;cursor:pointer;transition:background-color .12s,border-color .12s,box-shadow .12s}
+      .todo-time-trigger:hover{background:rgba(255,255,255,.8)}
+      .todo-time-trigger:focus-visible{outline:none;border-color:#2f5d4a;box-shadow:0 0 0 2px rgba(47,93,74,.14)}
+      .todo-time-trigger[aria-expanded="true"]{border-color:#2f5d4a;box-shadow:0 0 0 2px rgba(47,93,74,.14)}
+      .todo-time-trigger .when{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+      .todo-time-trigger.empty .when{color:var(--todo-ink-faint)}
+      .todo-time-trigger svg{flex:none;opacity:.5}
+      .todo-time-pop{position:absolute;z-index:40;top:calc(100% + 5px);left:0;box-sizing:border-box;width:232px;padding:8px 9px 9px;border:1px solid rgba(120,100,60,.26);border-radius:10px;background:#fffdf3;box-shadow:0 14px 32px rgba(60,48,20,.22),0 2px 6px rgba(60,48,20,.12);color:var(--todo-ink);outline:none;animation:todo-time-pop-in 120ms cubic-bezier(.22,.85,.28,1) both}
+      .todo-time-pop.drop-up{top:auto;bottom:calc(100% + 5px);animation-name:todo-fade}
+      @keyframes todo-time-pop-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+      .todo-time-pop-head{display:flex;align-items:center;gap:4px;margin-bottom:5px}
+      .todo-time-quick,.todo-time-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+      .todo-time-chips{margin-top:6px}
+      .todo-time-chip{height:22px;padding:0 8px;border:1px solid rgba(120,100,60,.26);border-radius:999px;background:rgba(255,255,255,.6);color:var(--todo-ink-soft);font:inherit;font-size:11px;line-height:1;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .12s,color .12s}
+      .todo-time-chip:hover{background:rgba(80,70,40,.08);color:var(--todo-ink)}
+      .todo-time-chip.active,.todo-time-chip.active:hover{background:#2f5d4a;border-color:#2f5d4a;color:#f7f4ea}
+      .todo-time-field .todo-time-chip:focus-visible{outline:none;border-color:#2f5d4a;box-shadow:0 0 0 2px rgba(47,93,74,.16)}
+      .todo-time-month{flex:1;text-align:center;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .todo-time-nav{display:inline-flex;flex:none;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--todo-ink-soft);font:inherit;font-size:15px;line-height:1;cursor:pointer}
+      .todo-time-nav:hover{background:rgba(80,70,40,.08);color:var(--todo-ink)}
+      .todo-time-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-bottom:2px;text-align:center;font-size:10px;line-height:16px;color:var(--todo-ink-faint)}
+      .todo-time-weekdays span{height:16px;overflow:hidden}
+      .todo-time-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+      .todo-time-day{box-sizing:border-box;height:24px;padding:0;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--todo-ink-soft);font:inherit;font-size:11.5px;line-height:1;font-variant-numeric:tabular-nums;cursor:pointer}
+      .todo-time-day.blank{pointer-events:none}
+      .todo-time-day:hover{background:rgba(80,70,40,.08);color:var(--todo-ink)}
+      .todo-time-day.today{border-color:rgba(120,100,60,.32);color:var(--todo-ink);font-weight:600}
+      .todo-time-day.selected,.todo-time-day.selected:hover{background:#2f5d4a;border-color:#2f5d4a;color:#f7f4ea;font-weight:600}
+      .todo-time-clock{display:flex;align-items:center;gap:4px;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(120,100,60,.2)}
+      .todo-time-clock .label{flex:none;margin-right:2px;font-size:10.5px;color:var(--todo-ink-faint)}
+      .todo-time-clock .colon{flex:none;color:var(--todo-ink-faint);font-size:11px}
+      .todo-time-field .todo-time-pop select{box-sizing:border-box;width:auto;height:24px;padding:0 4px;border:1px solid rgba(120,100,60,.24);border-radius:6px;background:rgba(255,255,255,.75);color:var(--todo-ink);font:inherit;font-size:11.5px;font-variant-numeric:tabular-nums;outline:none;cursor:pointer}
+      .todo-time-field .todo-time-pop select:focus{border-color:#2f5d4a;box-shadow:0 0 0 2px rgba(47,93,74,.14)}
+      .todo-time-pop-foot{display:flex;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px solid rgba(120,100,60,.16)}
+      .todo-time-pop-foot .todo-mini{height:24px;padding:0 9px;font-size:11.5px}
+      .todo-time-pop-foot .todo-mini:disabled{opacity:.4;cursor:not-allowed}
       .todo-status-row{display:flex;flex-wrap:wrap;gap:4px;padding-top:7px;border-top:1px solid rgba(120,100,60,.16)}
       .todo-status-btn{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--todo-ink-soft);font:inherit;font-size:12px;cursor:pointer}
       .todo-status-btn:hover{background:rgba(80,70,40,.07)}
@@ -473,6 +572,8 @@ window.__ModuleLoader__.load({
       .todo-root .todo-note:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary)),var(--dsw-elevation-prominent)}
       .todo-root .todo-search input:focus-visible,.todo-root .todo-note-body:focus-visible,
       .todo-root .todo-editor input:focus-visible,.todo-root .todo-editor textarea:focus-visible,.todo-root .todo-editor select:focus-visible{outline:none}
+      /* 日期时间选择器自己用边框 + 外圈阴影表示焦点，不吃宿主的 focus ring */
+      .todo-root .todo-time-trigger:focus-visible,.todo-root .todo-time-pop:focus-visible{outline:none}
       .todo-btn.todo-toggle:hover{background:var(--dsw-alias-interactive-bg-hover)}
       @keyframes todo-fade{from{opacity:0}to{opacity:1}}
       /* 浮层从便签中心轻轻摊开：略小、略高、带一点纸片倾斜，落回原位 */
@@ -561,6 +662,24 @@ window.__ModuleLoader__.load({
       const rightRank = STATUSES.indexOf(right.status)
       if (leftRank !== rightRank) return leftRank - rightRank
       return String(right.updatedAt || '').localeCompare(String(left.updatedAt || ''))
+    }
+
+    // 整理只排「当前视图里看得见」的便签：它们从墙的左上角开始按
+    // 状态 → 最近修改 码整齐。被筛选或搜索藏起来的便签一律不动、也不提交位置——
+    // 它们在这张视图里本来就看不见，和可见项不会同时出现；动了它们只会让用户
+    // 切回别的视图时发现便签换了地方（甚至空出没必要的格子）。
+    function planArrange(tasks, visibleIds, columns) {
+      const cellAt = (index) => ({
+        x: 24 + (index % columns) * (NOTE_W + GAP),
+        y: 24 + Math.floor(index / columns) * (NOTE_H + GAP),
+      })
+      return tasks
+        .filter((task) => visibleIds.has(task.id))
+        .sort(compareStatusThenRecent)
+        .map((task, index) => {
+          const spot = cellAt(index)
+          return { id: task.id, x: spot.x, y: spot.y }
+        })
     }
 
     // ---------------------------------------------------------------- 数据源
@@ -883,6 +1002,32 @@ window.__ModuleLoader__.load({
         }))
     }
 
+    function CalendarIcon({ size = 12 }) {
+      return h('svg', {
+        width: size,
+        height: size,
+        viewBox: '0 0 16 16',
+        fill: 'none',
+        'aria-hidden': true,
+        style: { display: 'block' },
+      },
+        h('rect', {
+          x: 2,
+          y: 3.4,
+          width: 12,
+          height: 10.2,
+          rx: 1.6,
+          stroke: 'currentColor',
+          strokeWidth: 1.2,
+        }),
+        h('path', {
+          d: 'M2 6.6h12M5.4 1.9v2.6M10.6 1.9v2.6',
+          stroke: 'currentColor',
+          strokeWidth: 1.2,
+          strokeLinecap: 'round',
+        }))
+    }
+
     // ---------------------------------------------------------------- 基础组件
 
     function Switch({ checked, onChange, label, disabled }) {
@@ -895,6 +1040,314 @@ window.__ModuleLoader__.load({
         className: 'todo-switch',
         onClick: () => onChange(!checked),
       }, h('span', { className: 'knob' }))
+    }
+
+    // ---------------------------------------------------------------- 日期时间选择器
+
+    // 原生 <input type="datetime-local"> 在桌面浏览器里是分段输入：键盘没敲全就
+    // 拿不到值，用户得先记住 年/月/日 和 时:分 的格式再逐段填。这里换成自绘的
+    // 日历 + 时分下拉：点日期就定下那一天，时分从列表里挑。对外仍然是编辑器里
+    // 统一的本地时间字符串 'YYYY-MM-DDTHH:mm'（见 toLocalInput / fromLocalInput）。
+
+    const HOUR_CHOICES = Array.from({ length: 24 }, (_, index) => index)
+    // 常用时刻：上班、下午、下班三个高频点，点一下就填好时分。
+    const COMMON_TIMES = [[9, 0], [14, 0], [18, 0]]
+    const WEEKDAY_KEYS = ['weekday0', 'weekday1', 'weekday2', 'weekday3', 'weekday4', 'weekday5', 'weekday6']
+
+    function parseLocalParts(value) {
+      if (typeof value !== 'string') return null
+      const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value)
+      if (!match) return null
+      const parts = {
+        year: Number(match[1]),
+        month: Number(match[2]) - 1,
+        day: Number(match[3]),
+        hour: Number(match[4]),
+        minute: Number(match[5]),
+      }
+      if (parts.month < 0 || parts.month > 11 || parts.day < 1 || parts.day > 31) return null
+      if (parts.hour > 23 || parts.minute > 59) return null
+      return parts
+    }
+
+    function composeLocalParts(parts) {
+      return `${parts.year}-${pad(parts.month + 1)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}`
+    }
+
+    // 没填过时间时的默认值：今天，分钟向下对齐到 5 分钟档位。
+    function currentParts() {
+      const now = new Date()
+      return {
+        year: now.getFullYear(),
+        month: now.getMonth(),
+        day: now.getDate(),
+        hour: now.getHours(),
+        minute: Math.floor(now.getMinutes() / 5) * 5,
+      }
+    }
+
+    function shiftMonthView(view, delta) {
+      const next = new Date(view.year, view.month + delta, 1)
+      return { year: next.getFullYear(), month: next.getMonth() }
+    }
+
+    // 「今天 / 明天」这类快捷只关心年月日，offset 以天为单位。
+    function dayOffsetParts(offset) {
+      const day = new Date()
+      day.setDate(day.getDate() + offset)
+      return { year: day.getFullYear(), month: day.getMonth(), day: day.getDate() }
+    }
+
+    // 月视图格子：周日开头（与 Date#getDay 一致），前导空位用 null 占位。
+    function monthCells(year, month) {
+      const lead = new Date(year, month, 1).getDay()
+      const total = new Date(year, month + 1, 0).getDate()
+      const cells = []
+      for (let index = 0; index < lead; index += 1) cells.push(null)
+      for (let day = 1; day <= total; day += 1) cells.push(day)
+      return cells
+    }
+
+    // 分钟按 5 分钟一档；已有值不在档位上（例如 07 分）时也保留，方便原样改。
+    function minuteChoices(current) {
+      const list = []
+      for (let minute = 0; minute < 60; minute += 5) list.push(minute)
+      if (typeof current === 'number' && current % 5 !== 0) {
+        list.push(current)
+        list.sort((left, right) => left - right)
+      }
+      return list
+    }
+
+    function dateTimeText(parts, t) {
+      const time = `${pad(parts.hour)}:${pad(parts.minute)}`
+      const sameYear = parts.year === new Date().getFullYear()
+      return formatEntry(t(sameYear ? 'dateShort' : 'dateFull'), {
+        year: parts.year,
+        month: t(`month${parts.month + 1}`),
+        day: parts.day,
+        time,
+      })
+    }
+
+    function DateTimeField({ label, value, onChange, onClear, t, autoFocus = false }) {
+      const [open, setOpen] = React.useState(false)
+      const [dropUp, setDropUp] = React.useState(false)
+      const [view, setView] = React.useState(() => {
+        const parts = parseLocalParts(value) || currentParts()
+        return { year: parts.year, month: parts.month }
+      })
+      const rootRef = React.useRef(null)
+      const triggerRef = React.useRef(null)
+      const popRef = React.useRef(null)
+
+      React.useEffect(() => {
+        if (!autoFocus) return
+        const node = triggerRef.current
+        if (node) node.focus()
+      }, [autoFocus])
+
+      // 点面板外面收起。用捕获阶段监听，便签卡片自己拦 pointerdown 也不影响。
+      React.useEffect(() => {
+        if (!open) return undefined
+        const onPointerDown = (event) => {
+          if (rootRef.current && rootRef.current.contains(event.target)) return
+          setOpen(false)
+        }
+        document.addEventListener('pointerdown', onPointerDown, true)
+        return () => document.removeEventListener('pointerdown', onPointerDown, true)
+      }, [open])
+
+      // 便签贴着屏幕底部时朝上弹，避免面板被墙的滚动区域裁掉。
+      React.useEffect(() => {
+        if (!open || !triggerRef.current) return
+        const rect = triggerRef.current.getBoundingClientRect()
+        setDropUp(rect.bottom + 360 > window.innerHeight && rect.top > 360)
+      }, [open])
+
+      // 打开后把焦点放进面板，键盘用户不用再 Tab 一大堆。
+      React.useEffect(() => {
+        if (!open) return
+        const node = popRef.current
+        if (node) node.focus()
+      }, [open])
+
+      const parts = parseLocalParts(value)
+      const fallback = currentParts()
+      const hour = parts ? parts.hour : fallback.hour
+      const minute = parts ? parts.minute : fallback.minute
+      const text = parts ? dateTimeText(parts, t) : t('timePlaceholder')
+      const selectedDay = parts && parts.year === view.year && parts.month === view.month ? parts.day : 0
+      const today = currentParts()
+      const tomorrow = dayOffsetParts(1)
+
+      function close() {
+        setOpen(false)
+        const node = triggerRef.current
+        if (node) node.focus()
+      }
+
+      // 任何一次选择都立刻写回编辑器；面板留着，方便接着调另一项。
+      function apply(patch) {
+        const base = parseLocalParts(value) || currentParts()
+        onChange(composeLocalParts({ ...base, ...patch }))
+      }
+
+      // 选日期同时把日历翻到那个月，快捷日期跨月时也能看到选中格。
+      function selectDay(target) {
+        apply({ year: target.year, month: target.month, day: target.day })
+        setView({ year: target.year, month: target.month })
+      }
+
+      function isSameDay(target) {
+        return Boolean(parts
+          && parts.year === target.year
+          && parts.month === target.month
+          && parts.day === target.day)
+      }
+
+      // 调用方传了 onClear 就由它决定清除后的形态（结束时间会整段收起）。
+      function clearTime() {
+        if (typeof onClear === 'function') {
+          onClear()
+          return
+        }
+        onChange('')
+      }
+
+      function clearAndClose() {
+        setOpen(false)
+        clearTime()
+      }
+
+      const popup = open
+        ? h('div', {
+            ref: popRef,
+            className: `todo-time-pop${dropUp ? ' drop-up' : ''}`,
+            role: 'dialog',
+            'aria-label': label,
+            tabIndex: -1,
+            onKeyDown: (event) => {
+              if (event.key !== 'Escape') return
+              // 先吃掉 Esc：编辑器自己也监听 Esc（取消 / 放弃修改确认）。
+              event.preventDefault()
+              event.stopPropagation()
+              close()
+            },
+          },
+            h('div', { className: 'todo-time-pop-head' },
+              h('button', {
+                type: 'button',
+                className: 'todo-time-nav',
+                'aria-label': t('prevMonth'),
+                onClick: () => setView(shiftMonthView(view, -1)),
+              }, '‹'),
+              h('span', { className: 'todo-time-month' }, formatEntry(t('calendarTitle'), {
+                year: view.year,
+                month: t(`month${view.month + 1}`),
+              })),
+              h('button', {
+                type: 'button',
+                className: 'todo-time-nav',
+                'aria-label': t('nextMonth'),
+                onClick: () => setView(shiftMonthView(view, 1)),
+              }, '›')),
+            h('div', { className: 'todo-time-quick' },
+              h('button', {
+                type: 'button',
+                className: `todo-time-chip${isSameDay(today) ? ' active' : ''}`,
+                'aria-pressed': isSameDay(today) ? 'true' : 'false',
+                onClick: () => selectDay(today),
+              }, t('quickToday')),
+              h('button', {
+                type: 'button',
+                className: `todo-time-chip${isSameDay(tomorrow) ? ' active' : ''}`,
+                'aria-pressed': isSameDay(tomorrow) ? 'true' : 'false',
+                onClick: () => selectDay(tomorrow),
+              }, t('quickTomorrow'))),
+            h('div', { className: 'todo-time-weekdays', 'aria-hidden': true },
+              ...WEEKDAY_KEYS.map((key) => h('span', { key }, t(key)))),
+            h('div', { className: 'todo-time-grid' },
+              ...monthCells(view.year, view.month).map((day, index) => {
+                if (day === null) return h('span', { key: `blank-${index}`, className: 'todo-time-day blank' })
+                const isSelected = day === selectedDay
+                const isToday = view.year === today.year && view.month === today.month && day === today.day
+                return h('button', {
+                  key: `day-${day}`,
+                  type: 'button',
+                  className: `todo-time-day${isSelected ? ' selected' : ''}${isToday ? ' today' : ''}`,
+                  'aria-pressed': isSelected ? 'true' : 'false',
+                  'aria-label': `${view.year}-${pad(view.month + 1)}-${pad(day)}`,
+                  onClick: () => selectDay({ year: view.year, month: view.month, day }),
+                }, day)
+              })),
+            h('div', { className: 'todo-time-clock' },
+              h('span', { className: 'label' }, t('timeFieldLabel')),
+              h('select', {
+                value: String(hour),
+                'aria-label': t('hourField'),
+                onChange: (event) => apply({ hour: Number(event.target.value) }),
+              }, ...HOUR_CHOICES.map((item) => h('option', { key: item, value: String(item) }, pad(item)))),
+              h('span', { className: 'colon' }, ':'),
+              h('select', {
+                value: String(minute),
+                'aria-label': t('minuteField'),
+                onChange: (event) => apply({ minute: Number(event.target.value) }),
+              }, ...minuteChoices(minute).map((item) => h('option', { key: item, value: String(item) }, pad(item))))),
+            h('div', { className: 'todo-time-chips' },
+              ...COMMON_TIMES.map(([hourValue, minuteValue]) => {
+                const active = Boolean(parts && parts.hour === hourValue && parts.minute === minuteValue)
+                const clock = `${pad(hourValue)}:${pad(minuteValue)}`
+                return h('button', {
+                  key: clock,
+                  type: 'button',
+                  className: `todo-time-chip${active ? ' active' : ''}`,
+                  'aria-pressed': active ? 'true' : 'false',
+                  'aria-label': `${t('timeFieldLabel')} ${clock}`,
+                  onClick: () => apply({ hour: hourValue, minute: minuteValue }),
+                }, clock)
+              })),
+            h('div', { className: 'todo-time-pop-foot' },
+              h('button', {
+                type: 'button',
+                className: 'todo-mini',
+                disabled: !parts,
+                onClick: clearAndClose,
+              }, t('clearTime')),
+              h('span', { className: 'spacer' }),
+              h('button', { type: 'button', className: 'todo-mini primary', onClick: close }, t('done'))))
+        : null
+
+      return h('div', { className: 'todo-field todo-time-field', ref: rootRef },
+        h('div', { className: 'todo-field-head' },
+          h('span', null, label),
+          parts
+            ? h('button', {
+                type: 'button',
+                className: 'todo-time-clear',
+                onClick: clearAndClose,
+              }, t('clearTime'))
+            : null),
+        h('button', {
+          ref: triggerRef,
+          type: 'button',
+          className: `todo-time-trigger${parts ? '' : ' empty'}`,
+          'aria-haspopup': 'dialog',
+          'aria-expanded': open ? 'true' : 'false',
+          'aria-label': `${label} ${text}`,
+          onClick: () => {
+            if (open) {
+              close()
+              return
+            }
+            const target = parseLocalParts(value) || currentParts()
+            setView({ year: target.year, month: target.month })
+            setOpen(true)
+          },
+        },
+          h('span', { className: 'when' }, text),
+          h(CalendarIcon, { size: 12 })),
+        popup)
     }
 
     function useSnapshot(store) {
@@ -1250,7 +1703,6 @@ window.__ModuleLoader__.load({
       const cardRef = React.useRef(null)
       const bodyRef = React.useRef(null)
       const titleRef = React.useRef(null)
-      const endRef = React.useRef(null)
       useFocusTrap(cardRef)
 
       React.useEffect(() => {
@@ -1428,44 +1880,31 @@ window.__ModuleLoader__.load({
               onClick: () => setColor(id),
             })))),
         h('div', { className: 'todo-time-row' },
-          h('label', { className: 'todo-field' },
-            h('span', null, t('planStartField')),
-            h('input', {
-              type: 'datetime-local',
-              value: start,
-              'aria-label': t('planStartField'),
-              onChange: (event) => setStart(event.target.value),
-            })),
-          h('div', { className: 'todo-field todo-end-field' },
-            h('div', { className: 'todo-field-head' },
-              h('span', null, t('planEndField')),
-              showEnd
-                ? h('button', {
-                    type: 'button',
-                    className: 'todo-time-clear',
-                    onClick: () => {
-                      setEnd('')
-                      setShowEnd(false)
-                    },
-                  }, t('clearTime'))
-                : null),
-            showEnd
-              ? h('input', {
-                  ref: endRef,
-                  type: 'datetime-local',
-                  value: end,
-                  'aria-label': t('planEndField'),
-                  onChange: (event) => setEnd(event.target.value),
-                })
-              : h('button', {
+          h(DateTimeField, {
+            label: t('planStartField'),
+            value: start,
+            onChange: setStart,
+            t,
+          }),
+          showEnd
+            ? h(DateTimeField, {
+                label: t('planEndField'),
+                value: end,
+                onChange: setEnd,
+                // 结束时间被清除时整段收起，回到「+ 添加结束时间」。
+                onClear: () => {
+                  setEnd('')
+                  setShowEnd(false)
+                },
+                t,
+                autoFocus: true,
+              })
+            : h('div', { className: 'todo-field todo-end-field' },
+                h('span', null, t('planEndField')),
+                h('button', {
                   type: 'button',
                   className: 'todo-add-end',
-                  onClick: () => {
-                    setShowEnd(true)
-                    requestAnimationFrame(() => {
-                      if (endRef.current) endRef.current.focus()
-                    })
-                  },
+                  onClick: () => setShowEnd(true),
                 }, t('addEnd')))),
         h('p', { className: 'todo-time-hint' }, t('timeOptionalHint')),
         (start && end && new Date(end) < new Date(start))
@@ -1804,12 +2243,8 @@ window.__ModuleLoader__.load({
         setPreviewId(null)
         const width = canvasWidth - 48
         const columns = Math.max(1, Math.floor((width + GAP) / (NOTE_W + GAP)))
-        const ordered = tasks.slice().sort(compareStatusThenRecent)
-        const positions = ordered.map((task, index) => ({
-          id: task.id,
-          x: 24 + (index % columns) * (NOTE_W + GAP),
-          y: 24 + Math.floor(index / columns) * (NOTE_H + GAP),
-        }))
+        const positions = planArrange(tasks, visibleIds, columns)
+        if (positions.length === 0) return
         const result = await store.arrange(positions)
         if (!result.ok) setNotice({ kind: 'error', text: requestErrorText(t, result) })
       }

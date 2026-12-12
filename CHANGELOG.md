@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.8
+
+- 兼容 DSH **0.3.0-rc.1**：`engines.dsh` 由 `^0.2.2-rc.5 || ^0.2.3-alpha.2` 扩展为 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-rc.1`。此前 DSH 0.3.0 会以 `incompatible-version` 跳过整个 bundle，插件在插件列表里显示为不可用、侧栏也没有入口；插件代码本身无需改动。
+- 逐一核对了插件用到的宿主表面在 0.3.0-rc.1 上未变：`sidebar.panellist` / `main` / `sidebar.panellist.trailing` / `settings.general.item` 四个 Slot 仍在且注册字段一致；`ctx.locale.register(ns, dicts)` 与 `ctx.locale.bind(ns)`、`ctx.slots.inject` / `ctx.slots.register`、`webServer.register(route)` 与 `auth: 'required'`、`ctx.tools.register(tool)`、`agent.ctx.tools`、`workspaceRegistry`、`agent/disposed` 均保持兼容签名。
+- 实机验证（0.3.0-rc.1）：独立 profile 下侧栏「便签墙」入口出现，面板、工作区筛选、新建/保存便签、设置弹层、LLM 工具开关全部正常；用户 profile 的插件行回到 `active`，四个贡献全部注册生效。
+- 无功能变更。
+
 ## 0.1.7
 
 - 兼容 DSH **0.2.3-alpha.4**：在运行 0.2.3-alpha.4 的实例上实机复测通过。插件正常加载，四个贡献（侧栏入口 `sidebar.panellist`、主面板 `main`、行尾角标 `sidebar.panellist.trailing`、设置行 `settings.general.item`）全部注册生效；`ctx.tools.register` 仍是 `register(tool)` 原签名，`todo_load_tools` 出现在工具表；`webServer` 的 `auth: 'required'` 路由正常签发。

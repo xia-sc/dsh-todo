@@ -18,7 +18,7 @@ import { registerRoutes } from './routes.js'
 export const name = '@xia-sc/dsh-todo'
 export const inject = ['tools']
 
-const PLUGIN_VERSION = '0.1.8'
+const PLUGIN_VERSION = '0.1.9'
 const HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
 const DATA_DIR = join(HOME, 'dsh-todo')
 const TASKS_FILE = join(DATA_DIR, 'tasks.json')
@@ -237,17 +237,35 @@ function shortWhen(iso) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-/** 读工作区清单；没有 workspaceRegistry 时返回空清单，面板照样能用。 */
+/**
+ * 读工作区清单；没有 workspaceRegistry 时返回空清单，面板照样能用。
+ *
+ * DSH 0.4.0-alpha.1 起 Workspace 不再带 path，主目录改由它的默认环境提供
+ * （workspaceRegistry.environments.mainDirectory(defaultEnvironmentId)）；
+ * 0.3.x 及更早版本仍在 Workspace 上直接给出 path，这里保留为回退。
+ */
 function workspaceOptions(ctx) {
   try {
     const registry = typeof ctx.get === 'function' ? ctx.get('workspaceRegistry') : ctx.workspaceRegistry
     const raw = registry && typeof registry.list === 'function' ? registry.list() : []
     return (Array.isArray(raw) ? raw : [])
-      .map((item) => ({
-        id: String(item?.id ?? item?.workspaceId ?? ''),
-        title: String(item?.title ?? item?.path ?? ''),
-        path: item?.path ? String(item.path) : '',
-      }))
+      .map((item) => {
+        let mainDirectory = ''
+        const environments = registry?.environments
+        if (item?.defaultEnvironmentId && environments && typeof environments.mainDirectory === 'function') {
+          try {
+            mainDirectory = String(environments.mainDirectory(item.defaultEnvironmentId) ?? '')
+          } catch {
+            mainDirectory = ''
+          }
+        }
+        if (!mainDirectory && item?.path) mainDirectory = String(item.path)
+        return {
+          id: String(item?.id ?? item?.workspaceId ?? ''),
+          title: String(item?.title ?? mainDirectory),
+          path: mainDirectory,
+        }
+      })
       .filter((item) => item.id !== '')
   } catch {
     return []
@@ -944,6 +962,5 @@ export function apply(ctx, rawConfig = {}) {
 
   log(ctx, `mounted; llmTools=${configRef.current.llmTools} dataDir=${DATA_DIR}`)
 }
-
 
 

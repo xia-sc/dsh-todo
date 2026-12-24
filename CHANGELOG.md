@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.9
+
+- 兼容 DSH **0.4.0-alpha.1**：`engines.dsh` 由 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-rc.1` 扩展为 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`。此前 DSH 0.4.0-alpha.1 会以 `incompatible-version` 跳过整个 bundle，插件显示为不可用、侧栏也没有入口。
+- 适配 0.4.0-alpha.1 的工作区模型：`Workspace` 不再带 `path`，目录改由工作区的默认环境持有。`workspaceOptions` 改为经 `workspaceRegistry.environments.mainDirectory(item.defaultEnvironmentId)` 读取主目录；0.3.x 及更早版本的 `Workspace.path` 仍保留为回退，单个工作区环境读取失败只让该条 `path` 为空，不影响其余工作区。
+- 逐一核对了其余所用宿主表面在 0.4.0-alpha.1 上未变：`ctx.tools.register(tool)`、`agent.ctx.tools.register(tool)`、`ctx.on('agent/disposed', ...)`、`webServer.register({ kind: 'exact', path, handler, auth: 'required' })`、`ctx.locale.register(ns, dicts)` / `ctx.locale.bind(ns)`、`ctx.slots.inject` / `ctx.slots.register`，以及 `sidebar.panellist` / `main` / `sidebar.panellist.trailing` / `settings.general.item` 四个 Slot。`ctx.on()` 的布尔 `prepend` 简写移除不影响本插件（事件监听不传第三个参数）。
+- 离线自检补齐工作区读取与回退用例（44/44 通过）。实机验证（0.4.0-alpha.1，独立 `DSH_HOME` + `web` profile，链接本目录）：插件正常加载，侧栏「便签墙」入口出现；面板、工作区筛选（`default-workspace`）正常；新建/保存便签并关联工作区后，刷新页面仍能读回；设置弹层里的 LLM 工具开关开启/关闭写入成功；全程控制台无错误。`/dsh-todo/api/state` 返回的 `workspaces[0].path` 来自新的默认环境主目录。
+- 无其他功能变更。
+
 ## 0.1.8
 
 - 兼容 DSH **0.3.0-rc.1**：`engines.dsh` 由 `^0.2.2-rc.5 || ^0.2.3-alpha.2` 扩展为 `^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-rc.1`。此前 DSH 0.3.0 会以 `incompatible-version` 跳过整个 bundle，插件在插件列表里显示为不可用、侧栏也没有入口；插件代码本身无需改动。

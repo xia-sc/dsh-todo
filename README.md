@@ -36,11 +36,14 @@ plugin_manager({ action: 'install_bundle', target: 'E:\\path\\to\\dsh-todo' })
 
 | DSH 版本 | 状态 | 验证 |
 | --- | --- | --- |
+| 0.4.0-alpha.1 | ✅ 已验证 | 2026-12-24 独立 `DSH_HOME` + `web` profile（链接本目录）实机验证：插件正常加载、侧栏「便签墙」入口出现，面板、工作区筛选与关联（目录从默认环境读取）、新建/保存便签、刷新后持久化、设置弹层 LLM 开关均正常，控制台无错误 |
 | 0.3.0-rc.1 | ✅ 已验证 | 2026-12-12 实机验证：独立 profile 下侧栏「便签墙」入口出现，面板、工作区筛选、新建/保存便签、设置弹层、LLM 工具开关正常；用户 profile 的插件行回到 `active`，四个贡献与 `include:todo-wall` 全部生效 |
 | 0.2.3-alpha.4 | ✅ 已验证 | 2026-12-08 实机复测：四个贡献全部注册生效，`todo_load_tools` 出现在工具表，`auth: 'required'` 路由正常签发，面板与全部交互通过（范围见下） |
 | 0.2.3-alpha.2 | ✅ 已验证 | 面板、设置行、LLM 工具按需加载日常使用 |
 | 0.2.2-rc.5 | ✅ 功能可用 | 2026-11-25 独立 profile 实机验证：侧栏入口、主面板、创建/编辑/拖动/整理/搜索/状态筛选、`/dsh-todo/api` 路由、设置弹层与「设置 → 通用」行均正常 |
-| 其他 0.2.x / 0.3.x | 未验证 | `engines.dsh` 为 `^0.2.2-rc.5 \|\| ^0.2.3-alpha.2 \|\| ^0.3.0-rc.1`，覆盖 `>=0.2.2-rc.5 <0.3.0` 与 `>=0.3.0-rc.1 <0.4.0`，因此可以安装；未列出的中间版本没有实测，风险自担 |
+| 其他 0.2.x / 0.3.x / 0.4.x | 未验证 | `engines.dsh` 为 `^0.2.2-rc.5 \|\| ^0.2.3-alpha.2 \|\| ^0.3.0-rc.1 \|\| ^0.4.0-alpha.1`，覆盖 `>=0.2.2-rc.5 <0.3.0`、`>=0.3.0-rc.1 <0.4.0` 与 `>=0.4.0-alpha.1 <0.5.0`，因此可以安装；未列出的中间版本没有实测，风险自担 |
+
+DSH 0.4.0-alpha.1 起工作区主目录改由默认环境提供，插件通过 `workspaceRegistry.environments.mainDirectory(defaultEnvironmentId)` 读取；旧版 `Workspace.path` 的读取保留为回退，因此 0.3.x 及更早版本仍兼容。
 
 0.2.3-alpha.4 的复测范围（2026-12-08）：插件加载与四个贡献注册、`ctx.tools.register` 与 `webServer` 的 `auth: 'required'`、单击预览与切换、双击直接进编辑、Esc 只关面板、未保存改动确认、日期时间选择器（翻月 / 今天 / 明天 / 时刻 chip / 清除 / 完成）、新建自动找空位并取消即删、拖拽持久化、整理只排当前视图（含「已归档」视图）、状态筛选、设置弹层。React 19 运行时下控制台无错误与告警。
 
@@ -142,4 +145,3 @@ plugin_manager({ action: 'install_bundle', target: 'E:\\path\\to\\dsh-todo' })
 MIT，见 [LICENSE](LICENSE)。
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
-

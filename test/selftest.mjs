@@ -16,6 +16,20 @@ const logs = []
 const routes = []
 let registered = []
 
+// DSH 0.4.0-alpha.1 的 workspaceRegistry：Workspace 只带 defaultEnvironmentId，
+// 主目录由 environments.mainDirectory 读取。旧版带 path 的形状在下面单独测试。
+const workspaceLookups = []
+let workspaceRegistry = {
+  list: () => [{ id: 'ws-research', title: '研发', defaultEnvironmentId: 'env-research' }],
+  environments: {
+    mainDirectory(id) {
+      workspaceLookups.push(id)
+      if (id === 'env-research') return 'E:\\dsh'
+      throw new Error('EnvironmentUnknownError')
+    },
+  },
+}
+
 const webCtx = {
   webServer: {
     register(route) {
@@ -53,9 +67,7 @@ function makeContext() {
     },
     inject(names, callback) { callback(webCtx) },
     get(name) {
-      if (name === 'workspaceRegistry') {
-        return { list: () => [{ id: 'ws-research', title: '研发', path: 'E:\\dsh' }] }
-      }
+      if (name === 'workspaceRegistry') return workspaceRegistry
       return undefined
     },
   }
@@ -116,6 +128,37 @@ check('state 返回任务与设置',
   JSON.stringify(state.body?.data?.config))
 check('state 带工作区清单供关联',
   Array.isArray(state.body?.data?.workspaces) && state.body.data.workspaces[0].id === 'ws-research')
+check('0.4.0 工作区目录改从默认环境读取',
+  state.body?.data?.workspaces?.[0]?.path === 'E:\\dsh' && workspaceLookups.includes('env-research'),
+  JSON.stringify({ workspaces: state.body?.data?.workspaces, lookups: workspaceLookups }))
+
+{
+  const modernRegistry = workspaceRegistry
+  // 旧版（<= 0.3.x）仍在 Workspace 上直接给 path；新代码必须继续兼容。
+  workspaceRegistry = { list: () => [{ id: 'ws-legacy', title: '旧版', path: 'E:\\legacy' }] }
+  const legacyState = await callRoute('/state', 'GET')
+  check('旧版 Workspace.path 仍作为回退',
+    legacyState.body?.data?.workspaces?.[0]?.path === 'E:\\legacy'
+    && legacyState.body.data.workspaces[0].title === '旧版',
+    JSON.stringify(legacyState.body?.data?.workspaces))
+
+  // 某个工作区的环境查不到时，不能把整份清单都吞掉。
+  workspaceRegistry = {
+    list: () => [
+      { id: 'ws-missing-env', title: '环境丢失', defaultEnvironmentId: 'env-missing' },
+      { id: 'ws-research', title: '研发', defaultEnvironmentId: 'env-research' },
+    ],
+    environments: modernRegistry.environments,
+  }
+  const partialState = await callRoute('/state', 'GET')
+  const partial = partialState.body?.data?.workspaces
+  check('单个工作区环境异常不影响其他工作区',
+    Array.isArray(partial) && partial.length === 2
+    && partial[0].id === 'ws-missing-env' && partial[0].path === '' && partial[0].title === '环境丢失'
+    && partial[1].id === 'ws-research' && partial[1].path === 'E:\\dsh',
+    JSON.stringify(partial))
+  workspaceRegistry = modernRegistry
+}
 
 // ---------------------------------------------------------------- 可选字段
 
